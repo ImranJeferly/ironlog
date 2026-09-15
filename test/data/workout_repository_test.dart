@@ -42,14 +42,15 @@ void main() {
       expect(view!.title, 'Push');
       expect(view.exercises.map((e) => e.name), [
         'Incline DB Press',
-        'Seated Shoulder Press',
         'Weighted Dips',
-        'Cable Chest Fly',
-        'Overhead Tricep Ext',
+        'Pec Dec',
+        'Seated Shoulder Press',
+        'Lateral Raise',
         'Tricep Pulldown',
+        'Overhead Tricep Ext',
       ]);
       expect(view.exercises.first.targetSets, 4);
-      expect(view.targetSetTotal, 4 + 3 + 3 + 3 + 3 + 3);
+      expect(view.targetSetTotal, 4 + 3 + 3 + 3 + 4 + 3 + 2);
     });
 
     test('freezes the prescription on the session, not a live join', () async {
@@ -57,8 +58,8 @@ void main() {
       final view = await repo.loadSessionView(id);
       final link = view!.exercises.first.link;
 
-      expect(link.repRangeMin, 5);
-      expect(link.repRangeMax, 6);
+      expect(link.repRangeMin, 6);
+      expect(link.repRangeMax, 8);
       expect(link.targetSets, 4);
     });
 
@@ -292,7 +293,7 @@ void main() {
 
   group('progression across sessions', () {
     test('hitting the top of the range flags ↑ WEIGHT next time', () async {
-      await logPushSession([(30, 6), (30, 6), (30, 6), (30, 6)]);
+      await logPushSession([(30, 8), (30, 8), (30, 8), (30, 8)]);
 
       final second = await repo.startSessionFromTemplate('push');
       final view = await repo.loadSessionView(second);
@@ -345,7 +346,8 @@ void main() {
     });
 
     test('explosive work never gets flagged for a jump', () async {
-      final first = await repo.startSessionFromTemplate('legs');
+      final first = await repo.startEmptySession();
+      await repo.addExercise(first, 'box-jump');
       for (var i = 0; i < 4; i++) {
         await repo.logSet(
           sessionId: first,
@@ -356,7 +358,8 @@ void main() {
       }
       await repo.finishSession(first);
 
-      final second = await repo.startSessionFromTemplate('legs');
+      final second = await repo.startEmptySession();
+      await repo.addExercise(second, 'box-jump');
       final view = await repo.loadSessionView(second);
       final jump = view!.exercises.firstWhere((e) => e.name.contains('Box'));
 
@@ -365,12 +368,12 @@ void main() {
 
     test('lower-body primaries jump by 5 kg', () async {
       final first = await repo.startSessionFromTemplate('legs');
-      for (var i = 0; i < 4; i++) {
+      for (var i = 0; i < 3; i++) {
         await repo.logSet(
           sessionId: first,
           exerciseId: 'bulgarian-split-squat',
           weightKg: 20,
-          reps: 6,
+          reps: 10,
         );
       }
       await repo.finishSession(first);
@@ -481,15 +484,15 @@ void main() {
     test('removing a template exercise tombstones it; re-adding revives it',
         () async {
       final before = await db.templateExerciseRows('push');
-      final target = before.firstWhere((r) => r.$2.id == 'cable-chest-fly');
+      final target = before.firstWhere((r) => r.$2.id == 'pec-dec');
 
       await repo.removeExerciseFromTemplate(target.$1.id);
       var rows = await db.templateExerciseRows('push');
-      expect(rows.map((r) => r.$2.id), isNot(contains('cable-chest-fly')));
+      expect(rows.map((r) => r.$2.id), isNot(contains('pec-dec')));
 
-      await repo.addExerciseToTemplate('push', 'cable-chest-fly');
+      await repo.addExerciseToTemplate('push', 'pec-dec');
       rows = await db.templateExerciseRows('push');
-      expect(rows.map((r) => r.$2.id), contains('cable-chest-fly'));
+      expect(rows.map((r) => r.$2.id), contains('pec-dec'));
     });
   });
 }

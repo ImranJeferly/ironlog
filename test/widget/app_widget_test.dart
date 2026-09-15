@@ -132,7 +132,7 @@ void main() {
       await withScreen(tester, ActiveSessionScreen(sessionId: id), () async {
         expect(find.text('Push'), findsOneWidget);
         expect(find.text('Incline DB Press'), findsOneWidget);
-        expect(find.textContaining('4×5–6'), findsOneWidget);
+        expect(find.textContaining('4×6–8'), findsOneWidget);
         // The pinned bar: big Log set for the current exercise, Finish beside.
         expect(find.textContaining('Log set'), findsWidgets);
         expect(find.text('Finish'), findsOneWidget);
@@ -170,7 +170,7 @@ void main() {
           sessionId: first,
           exerciseId: 'incline-db-press',
           weightKg: 30,
-          reps: 6,
+          reps: 8,
         );
       }
       await repo.finishSession(first);
@@ -303,7 +303,7 @@ void main() {
     ) async {
       await withScreen(tester, const TrainingSettingsPage(), () async {
         expect(find.text('Push'), findsOneWidget);
-        expect(find.text('Arms'), findsOneWidget);
+        expect(find.text('Chest + Biceps'), findsOneWidget);
 
         // scrollUntilVisible stops once the ListView has *built* the row,
         // which can still be in the cache extent below the fold, so bring

@@ -334,6 +334,72 @@ class AppDatabase extends _$AppDatabase {
     });
 
     await _activateProgramIfNeeded(now);
+    await _applyDefaultRoutineFixup(now);
+  }
+
+  /// One-time rewrite of the four default weekday templates to the revised
+  /// plan (Push / Pull / Legs / Chest + Biceps). Seeding never touches
+  /// existing rows, so installs that predate the change need the new
+  /// prescriptions pushed in once. Guarded by a flag so later user edits to
+  /// these days aren't fought on every open.
+  Future<void> _applyDefaultRoutineFixup(DateTime now) async {
+    const flag = 'default_routine_fixup_v1';
+    if (await getSetting(flag) != null) return;
+
+    const dayIds = {'push', 'pull', 'legs', 'extra'};
+    final existingTemplateIds =
+        (await select(templates).get()).map((t) => t.id).toSet();
+
+    for (final seed in SeedData.templates) {
+      if (!dayIds.contains(seed.id)) continue;
+      if (!existingTemplateIds.contains(seed.id)) continue;
+
+      await (update(templates)..where((t) => t.id.equals(seed.id))).write(
+        TemplatesCompanion(
+          name: Value(seed.name),
+          updatedAt: Value(now),
+          synced: const Value(false),
+        ),
+      );
+
+      final items = seed.items;
+      final keepIds = [for (final p in items) '${seed.id}__${p.exerciseId}'];
+
+      // Tombstone slots the revised plan dropped so the delete syncs.
+      await (update(templateExercises)..where(
+            (t) =>
+                t.templateId.equals(seed.id) &
+                t.id.isNotIn(keepIds) &
+                t.deleted.equals(false),
+          ))
+          .write(
+        TemplateExercisesCompanion(
+          deleted: const Value(true),
+          synced: const Value(false),
+          updatedAt: Value(now),
+        ),
+      );
+
+      for (var i = 0; i < items.length; i++) {
+        final p = items[i];
+        await into(templateExercises).insertOnConflictUpdate(
+          TemplateExercisesCompanion.insert(
+            id: '${seed.id}__${p.exerciseId}',
+            templateId: seed.id,
+            exerciseId: p.exerciseId,
+            orderIndex: i,
+            setsOverride: Value(p.sets),
+            repMinOverride: Value(p.repMin),
+            repMaxOverride: Value(p.repMax),
+            deleted: const Value(false),
+            synced: const Value(false),
+            updatedAt: Value(now),
+          ),
+        );
+      }
+    }
+
+    await setSetting(flag, 'done');
   }
 
   /// Makes the seeded 6-day program the active rotation on first launch after

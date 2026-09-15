@@ -39,7 +39,7 @@ void main() {
         'Push',
         'Pull',
         'Legs',
-        'Arms',
+        'Chest + Biceps',
         'Push A',
         'Pull A',
         'Legs A',
@@ -54,7 +54,7 @@ void main() {
       expect(templates[0].weekday, DateTime.monday);
       expect(templates[1].weekday, DateTime.wednesday);
       expect(templates[2].weekday, DateTime.friday);
-      // Arms is a full training day — 4 gym days out of 7, not an extra.
+      // Chest + Biceps is a full training day — 4 gym days out of 7.
       expect(templates[3].weekday, DateTime.saturday);
     });
 
@@ -71,20 +71,27 @@ void main() {
 
       expect(rows.map((r) => r.$2.name), [
         'Incline DB Press',
-        'Seated Shoulder Press',
         'Weighted Dips',
-        'Cable Chest Fly',
-        'Overhead Tricep Ext',
+        'Pec Dec',
+        'Seated Shoulder Press',
+        'Lateral Raise',
         'Tricep Pulldown',
+        'Overhead Tricep Ext',
       ]);
     });
 
-    test('Legs day leads with the explosive movement', () async {
+    test('Legs day leads with the hinge and split squat', () async {
       final rows = await db.templateExerciseRows('legs');
 
-      expect(rows.first.$2.name, 'Box Jump / Jump Squat');
-      expect(rows.first.$2.role, ExerciseRole.explosive);
-      expect(rows[1].$2.name, 'Bulgarian Split Squat');
+      expect(rows.map((r) => r.$2.name), [
+        'Romanian Deadlift',
+        'Bulgarian Split Squat',
+        'Leg Press',
+        'Lying Leg Curl',
+        'Calf Raises',
+        'Cable Crunch',
+        'Hanging Leg Raise',
+      ]);
       expect(rows[1].$2.role, ExerciseRole.primary);
     });
 
@@ -130,14 +137,19 @@ void main() {
       expect((await db.allExercises()).length, before);
     });
 
-    test('the Extra template reuses existing arm exercises', () async {
+    test('the Chest + Biceps day is ordered exactly as the plan lists it',
+        () async {
       final rows = await db.templateExerciseRows('extra');
 
       expect(rows.map((r) => r.$2.name), [
+        'Flat DB Press',
+        'Incline Machine/Smith Press',
+        'Pec Dec',
         'EZ Bar Curl',
         'Incline Curl',
-        'Tricep Pulldown',
-        'Overhead Tricep Ext',
+        'Cross-Body Hammer Curl',
+        'Cable Crunch',
+        'Ab Wheel',
       ]);
     });
   });
