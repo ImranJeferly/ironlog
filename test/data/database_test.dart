@@ -40,6 +40,7 @@ void main() {
         'Pull',
         'Legs',
         'Chest + Biceps',
+        'Full Upper Body',
         'Push A',
         'Pull A',
         'Legs A',
@@ -47,7 +48,7 @@ void main() {
         'Pull B',
         'Legs B',
       ]);
-      // Program days rotate; they are never pinned to a weekday.
+      // Full Upper Body and the program days are never pinned to a weekday.
       for (final t in templates.skip(4)) {
         expect(t.weekday, isNull, reason: t.name);
       }
@@ -150,6 +151,21 @@ void main() {
         'Cross-Body Hammer Curl',
         'Cable Crunch',
         'Ab Wheel',
+      ]);
+    });
+
+    test('Full Upper Body hits every upper-body muscle', () async {
+      final rows = await db.templateExerciseRows('full-upper');
+
+      expect(rows.map((r) => r.$2.name), [
+        'Incline DB Press',
+        'Weighted Pull-ups',
+        'Seated Shoulder Press',
+        'Cable Row',
+        'Lateral Raise',
+        'Rear Delt Fly',
+        'EZ Bar Curl',
+        'Tricep Pulldown',
       ]);
     });
   });

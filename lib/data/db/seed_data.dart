@@ -511,6 +511,22 @@ abstract final class SeedData {
         SeedPrescription('ab-wheel', sets: 3, repMin: 10, repMax: 10),
       ],
     ),
+    SeedTemplate(
+      id: 'full-upper',
+      name: 'Full Upper Body',
+      accentHex: '#00C2A8',
+      orderIndex: 4,
+      prescriptions: [
+        SeedPrescription('incline-db-press', sets: 3, repMin: 8, repMax: 10),
+        SeedPrescription('weighted-pull-ups', sets: 3, repMin: 6, repMax: 8),
+        SeedPrescription('seated-shoulder-press', sets: 3, repMin: 8, repMax: 10),
+        SeedPrescription('cable-row', sets: 3, repMin: 10, repMax: 12),
+        SeedPrescription('lateral-raise', sets: 3, repMin: 12, repMax: 15),
+        SeedPrescription('rear-delt-fly', sets: 2, repMin: 15, repMax: 15),
+        SeedPrescription('ez-bar-curl', sets: 2, repMin: 10, repMax: 12),
+        SeedPrescription('tricep-pulldown', sets: 2, repMin: 10, repMax: 12),
+      ],
+    ),
 
     // ---------------- PPL 6-Day v2 (rotation, not weekday-bound) ----------
     // Weaknesses first: chest, quads, hams. Sessions target 70–80 min.
