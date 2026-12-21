@@ -40,7 +40,7 @@ void main() {
         'Pull',
         'Legs',
         'Chest + Biceps',
-        'Full Upper Body',
+        'Upper Body',
         'Push A',
         'Pull A',
         'Legs A',
@@ -48,15 +48,16 @@ void main() {
         'Pull B',
         'Legs B',
       ]);
-      // Full Upper Body and the program days are never pinned to a weekday.
-      for (final t in templates.skip(4)) {
+      // Program days rotate; they are never pinned to a weekday.
+      for (final t in templates.skip(5)) {
         expect(t.weekday, isNull, reason: t.name);
       }
       expect(templates[0].weekday, DateTime.monday);
       expect(templates[1].weekday, DateTime.wednesday);
       expect(templates[2].weekday, DateTime.friday);
-      // Chest + Biceps is a full training day — 4 gym days out of 7.
+      // With Chest + Biceps and Upper Body that's 5 gym days out of 7.
       expect(templates[3].weekday, DateTime.saturday);
+      expect(templates[4].weekday, DateTime.tuesday);
     });
 
     test('carries the cardio prescription for each day', () async {
@@ -154,18 +155,18 @@ void main() {
       ]);
     });
 
-    test('Full Upper Body hits every upper-body muscle', () async {
-      final rows = await db.templateExerciseRows('full-upper');
+    test('Upper Body is 2 chest, 2 back, 2 triceps, 2 biceps', () async {
+      final rows = await db.templateExerciseRows('upper-body');
 
       expect(rows.map((r) => r.$2.name), [
+        'Flat DB Press',
+        'Chest-Supported Row',
         'Incline DB Press',
-        'Weighted Pull-ups',
-        'Seated Shoulder Press',
-        'Cable Row',
-        'Lateral Raise',
-        'Rear Delt Fly',
-        'EZ Bar Curl',
+        'Lat Pulldown',
+        'Skull Crusher',
+        'Incline Curl',
         'Tricep Pulldown',
+        'Cross-Body Hammer Curl',
       ]);
     });
   });
